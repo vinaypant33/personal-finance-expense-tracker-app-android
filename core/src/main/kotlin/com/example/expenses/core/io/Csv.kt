@@ -44,16 +44,27 @@ object Csv {
 
     /** The app's own export format; [import] in reverse is [readExport]. */
     fun export(txs: List<Transaction>): String = buildString {
-        appendLine("id,date,kind,amount,category,payee,note")
+        appendLine("id,date,kind,amount,category,payee,note,recurring_id")
         for (t in txs.sortedBy { it.date }) {
-            appendLine(listOf(t.id, t.date.toString(), t.kind.name, (t.amount.minor / 100.0).let { "%.2f".format(java.util.Locale.ROOT, it) },
-                t.categoryId, t.payee, t.note).joinToString(",") { quote(it) })
+            appendLine(listOf(t.id, t.date.toString(), t.kind.name, plain(t.amount),
+                t.categoryId, t.payee, t.note, t.recurringId ?: "").joinToString(",") { quote(it) })
         }
     }
 
+    /**
+     * Reads [export] output. The recurring_id column keeps generated rent or
+     * salary entries linked to their rule, so restoring a backup does not make
+     * the recurring engine create them a second time. Older exports without
+     * the column still load.
+     */
     fun readExport(text: String): List<Transaction> = parse(text).drop(1).map { r ->
-        Transaction(r[0], LocalDate.parse(r[1]), Money.parse(r[3]), Kind.valueOf(r[2]), r[4], r[5], r[6])
+        Transaction(r[0], LocalDate.parse(r[1]), Money.parse(r[3]), Kind.valueOf(r[2]), r[4], r[5], r[6],
+            recurringId = r.getOrNull(7)?.ifEmpty { null })
     }
+
+    /** "1234.50": exact, from minor units, no grouping. */
+    private fun plain(m: Money): String =
+        (if (m.minor < 0) "-" else "") + "${kotlin.math.abs(m.minor) / 100}.${(kotlin.math.abs(m.minor) % 100).toString().padStart(2, '0')}"
 }
 
 data class ImportIssue(val line: Int, val message: String)

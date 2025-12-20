@@ -20,9 +20,16 @@ class CsvTest {
     fun `export then read gives the same transactions`() {
         val txs = listOf(
             Transaction("1", LocalDate.of(2025, 7, 2), Money.parse("1,250.50"), Kind.EXPENSE, "dining", "Cafe, Indiranagar", "team \"lunch\""),
-            Transaction("2", LocalDate.of(2025, 7, 1), Money.of(80_000), Kind.INCOME, "salary", "ACME"),
+            Transaction("2", LocalDate.of(2025, 7, 1), Money.of(80_000), Kind.INCOME, "salary", "ACME", recurringId = "salary"),
         )
         assertEquals(txs.sortedBy { it.date }, Csv.readExport(Csv.export(txs)))
+    }
+
+    @Test
+    fun `old exports without the recurring column still load`() {
+        val t = Csv.readExport("id,date,kind,amount,category,payee,note\n1,2025-07-01,EXPENSE,10.00,dining,Cafe,\n").single()
+        assertEquals(null, t.recurringId)
+        assertEquals(Money.of(10), t.amount)
     }
 
     private val statement = """
