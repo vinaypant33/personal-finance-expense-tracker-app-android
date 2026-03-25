@@ -2,6 +2,11 @@
 package com.example.expenses.app
 
 import android.content.Context
+import com.example.expenses.app.data.AppDatabase
+import com.example.expenses.app.data.ExpenseRepository
 
-/** Manual dependency wiring; filled in as the data layer is added. */
-class AppContainer(val context: Context)
+/** Manual dependency wiring. */
+class AppContainer(val context: Context) {
+    val db: AppDatabase by lazy { AppDatabase.create(context) }
+    val repository: ExpenseRepository by lazy { ExpenseRepository(db) }
+}
