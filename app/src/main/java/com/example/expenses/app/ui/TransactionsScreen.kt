@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import com.example.expenses.app.AppContainer
 import com.example.expenses.core.model.DefaultCategories
 import com.example.expenses.core.model.Kind
-import com.example.expenses.core.model.Money
 import com.example.expenses.core.model.Transaction
 import com.example.expenses.core.model.sum
 import java.time.format.DateTimeFormatter
@@ -46,14 +45,14 @@ fun TransactionsScreen(container: AppContainer, onAdd: () -> Unit, onOpen: (Stri
                     }
                     HorizontalDivider()
                 }
-                items(entries, key = { it.id }) { t -> Row(t, onOpen) }
+                items(entries, key = { it.id }) { t -> EntryRow(t, onOpen) }
             }
         }
     }
 }
 
 @Composable
-private fun Row(t: Transaction, onOpen: (String) -> Unit) {
+private fun EntryRow(t: Transaction, onOpen: (String) -> Unit) {
     val category = DefaultCategories.byId[t.categoryId]
     Row(Modifier.fillMaxWidth().clickable { onOpen(t.id) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
         Column(Modifier.weight(1f)) {
