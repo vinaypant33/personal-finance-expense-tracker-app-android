@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.expenses.app.ui.BudgetsScreen
 import com.example.expenses.app.ui.EditTransactionScreen
 import com.example.expenses.app.ui.HomeScreen
 import com.example.expenses.app.ui.TransactionsScreen
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
                 }) { padding ->
                     NavHost(nav, startDestination = "home", modifier = Modifier.padding(padding)) {
                         composable("home") { HomeScreen(container) }
+                        composable("budgets") { BudgetsScreen(container) }
                         composable("transactions") {
                             TransactionsScreen(container, onAdd = { nav.navigate("edit/new") }, onOpen = { nav.navigate("edit/$it") })
                         }
